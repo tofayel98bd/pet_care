@@ -1,0 +1,21 @@
+﻿{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run Pets Care App",
+            "type": "shell",
+            "command": "$env:JAVA_HOME = 'C:\\Program Files\\Java\\jdk-25'; & 'C:\\Users\\win-10\\apache-maven-3.9.6\\bin\\mvn.cmd' spring-boot:run",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": true,
+                "panel": "new"
+            },
+            "problemMatcher": []
+        }
+    ]
+}
