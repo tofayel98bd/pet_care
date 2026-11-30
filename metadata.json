@@ -1,0 +1,8 @@
+{
+  "name": "Pets Care Hospital",
+  "description": "24/7 Pet Emergency Rescue, Veterinary Care, AI Triage, Pet Shop, Adoption Center, and Donation Management System.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

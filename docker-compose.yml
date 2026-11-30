@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: petscare-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${SQL_USER:-petscare}
+      POSTGRES_PASSWORD: ${SQL_PASSWORD:-petscare_local_pass}
+      POSTGRES_DB: ${SQL_DB_NAME:-petscare}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SQL_USER:-petscare} -d ${SQL_DB_NAME:-petscare}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: petscare-webapp
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SQL_HOST: db
+      SQL_PORT: 5432
+      SQL_USER: ${SQL_USER:-petscare}
+      SQL_PASSWORD: ${SQL_PASSWORD:-petscare_local_pass}
+      SQL_ADMIN_USER: ${SQL_USER:-petscare}
+      SQL_ADMIN_PASSWORD: ${SQL_PASSWORD:-petscare_local_pass}
+      SQL_DB_NAME: ${SQL_DB_NAME:-petscare}
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-32-char-secret}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      SSLCOMMERZ_STORE_ID: ${SSLCOMMERZ_STORE_ID:-}
+      SSLCOMMERZ_STORE_PASSWORD: ${SSLCOMMERZ_STORE_PASSWORD:-}
+      SSLCOMMERZ_IS_LIVE: ${SSLCOMMERZ_IS_LIVE:-false}
+    command: >
+      sh -c "npx drizzle-kit push --config=src/db/drizzle.config.ts --force && node server.ts"
+
+volumes:
+  pgdata:
