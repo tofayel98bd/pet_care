@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://petcare-six-pi.vercel.app/sitemap.xml
