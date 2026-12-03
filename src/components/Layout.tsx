@@ -59,16 +59,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F8FAFC] text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95 print:hidden">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-6 sm:px-6 lg:px-8">
           {/* Brand Wordmark */}
           <Link
             to="/"
-            className="flex items-center gap-2.5 text-base font-extrabold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
+            className="flex min-w-0 flex-1 items-center gap-2 text-sm font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:flex-initial sm:gap-2.5 sm:text-base"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white dark:bg-teal-600">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white dark:bg-teal-600">
               <HeartPulse className="h-4 w-4" />
             </span>
-            <span>{t('brand')}</span>
+            <span className="truncate">{t('brand')}</span>
           </Link>
 
           {/* Primary Navigation (5 concise links) */}
@@ -92,11 +92,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Controls: Language Toggle (EN / বাংলা), Theme Toggle (Bright / Dark), Primary Action */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Compact Mobile Language Toggle */}
+            <button
+              type="button"
+              onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}
+              aria-label="Switch language"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-teal-800 transition hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-700 sm:hidden"
+            >
+              {lang === 'en' ? 'বাংলা' : 'EN'}
+            </button>
+
+            {/* Desktop/Tablet Language Pill */}
             <div
               role="group"
               aria-label="Language selector"
-              className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 shrink-0"
+              className="hidden h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 shrink-0 sm:inline-flex"
             >
               <button
                 type="button"
@@ -124,10 +135,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </button>
             </div>
 
+            {/* Compact Mobile Theme Icon Button */}
+            <button
+              type="button"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              aria-label={theme === 'dark' ? t('modeBright') : t('modeDark')}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-700 transition hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-400 dark:hover:bg-slate-700 sm:hidden"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            {/* Desktop/Tablet Theme Pill */}
             <div
               role="group"
               aria-label="Theme mode selector"
-              className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 shrink-0"
+              className="hidden h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 shrink-0 sm:inline-flex"
             >
               <button
                 type="button"

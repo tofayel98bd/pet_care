@@ -61,17 +61,23 @@ export function HomePage() {
               <PWAInstallButton />
             </div>
 
-            <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/15 pt-6">
+            <div className="mt-10 grid grid-cols-3 gap-3 border-t border-white/15 pt-6 sm:gap-6">
               <div>
-                <p className="font-mono text-2xl font-semibold text-white tabular-nums">5</p>
+                <p className="font-mono text-xl font-semibold text-white tabular-nums whitespace-nowrap sm:text-3xl">
+                  5
+                </p>
                 <p className="mt-1 text-xs text-slate-300">{t('heroStatDistricts')}</p>
               </div>
               <div>
-                <p className="font-mono text-2xl font-semibold text-white tabular-nums">24/7</p>
+                <p className="font-mono text-xl font-semibold text-white tabular-nums whitespace-nowrap sm:text-3xl">
+                  24/7
+                </p>
                 <p className="mt-1 text-xs text-slate-300">{t('heroStatDispatch')}</p>
               </div>
               <div>
-                <p className="font-mono text-2xl font-semibold text-white tabular-nums">5-Stage</p>
+                <p className="font-mono text-xl font-semibold text-white tabular-nums whitespace-nowrap sm:text-3xl">
+                  5-Stage
+                </p>
                 <p className="mt-1 text-xs text-slate-300">{t('heroStatTracking')}</p>
               </div>
             </div>
