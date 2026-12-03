@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Calendar, CheckCircle2, Clock } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -33,22 +33,30 @@ const FIELD_CLASS =
 export function AppointmentsPage() {
   const { user } = useAuth();
   const { t, lang } = usePreferences();
+  const location = useLocation();
+  const prefill =
+    (location.state as {
+      petName?: string;
+      species?: string;
+      visitType?: string;
+      notes?: string;
+    } | null) || {};
   const [doctors, setDoctors] = useState<PublicDoctor[]>([]);
   const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const [petName, setPetName] = useState('');
-  const [species, setSpecies] = useState('Dog');
+  const [petName, setPetName] = useState(prefill.petName || '');
+  const [species, setSpecies] = useState(prefill.species || 'Dog');
   const [doctorId, setDoctorId] = useState('');
   const [appointmentDate, setAppointmentDate] = useState(() => {
     const tomorrow = new Date(Date.now() + 86400_000);
     return tomorrow.toISOString().slice(0, 10);
   });
   const [timeSlot, setTimeSlot] = useState(SLOTS[1]);
-  const [visitType, setVisitType] = useState(VISIT_TYPES[0]);
-  const [notes, setNotes] = useState('');
+  const [visitType, setVisitType] = useState(prefill.visitType || VISIT_TYPES[0]);
+  const [notes, setNotes] = useState(prefill.notes || '');
   const [submitting, setSubmitting] = useState(false);
 
   const loadData = useCallback(async () => {

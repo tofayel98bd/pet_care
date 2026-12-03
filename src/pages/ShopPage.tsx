@@ -42,6 +42,13 @@ export function ShopPage() {
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (user) {
+      setName((prev) => prev || user.fullName || '');
+      setPhone((prev) => prev || user.phone || '');
+    }
+  }, [user]);
+
+  useEffect(() => {
     apiFetch<Product[]>('/api/shop/products')
       .then((list) => setProducts(list))
       .catch(() => setProducts([]))
@@ -174,6 +181,7 @@ export function ShopPage() {
                       <img
                         src={product.imageBase64}
                         alt={product.name}
+                        loading="lazy"
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover"
                       />

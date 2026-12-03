@@ -21,8 +21,11 @@ export const pets = pgTable('pets', {
   ownerUserId: integer('owner_user_id').references(() => users.id),
   name: text('name').notNull(),
   species: text('species').notNull().default('Dog'),
+  breed: text('breed').notNull().default(''),
   age: text('age').notNull().default('1 year'),
+  weight: text('weight').notNull().default(''),
   vaccinationNotes: text('vaccination_notes').notNull().default(''),
+  medicalNotes: text('medical_notes').notNull().default(''),
   nextVaccineDate: text('next_vaccine_date').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });

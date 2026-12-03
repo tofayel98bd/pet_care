@@ -1,6 +1,17 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { HeartPulse, Menu, Moon, ShoppingBag, Sun, X } from 'lucide-react';
+import {
+  Calendar,
+  HeartPulse,
+  Home,
+  Menu,
+  Moon,
+  ShoppingBag,
+  Sparkles,
+  Sun,
+  User,
+  X,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { usePreferences } from '../context/PreferencesContext';
@@ -46,8 +57,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F8FAFC] text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95 print:hidden">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6 lg:px-8">
           {/* Brand Wordmark */}
           <Link
@@ -248,7 +259,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <footer className="border-t border-slate-200 bg-white pb-20 dark:border-slate-800 dark:bg-slate-900 lg:pb-0 print:hidden">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid gap-10 md:grid-cols-4">
             <div className="md:col-span-2">
@@ -350,10 +361,100 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <p>
               &copy; {new Date().getFullYear()} {t('brand')}. {t('footerRights')}
             </p>
-            <p>{t('footerDistricts')}</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link to="/privacy-policy" className="hover:text-teal-700 dark:hover:text-teal-400">
+                {lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy Policy'}
+              </Link>
+              <Link to="/terms" className="hover:text-teal-700 dark:hover:text-teal-400">
+                {lang === 'bn' ? 'শর্তাবলী' : 'Terms of Service'}
+              </Link>
+              <span>{t('footerDistricts')}</span>
+            </div>
           </div>
         </div>
       </footer>
+
+      {/* Mobile Bottom Navigation Bar (App-like TWA/PWA navigation) */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 lg:hidden print:hidden"
+      >
+        <div className="grid grid-cols-5">
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              `flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
+                isActive
+                  ? 'font-semibold text-teal-700 dark:text-teal-400'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              }`
+            }
+          >
+            <Home className="h-5 w-5" />
+            <span>{lang === 'bn' ? 'হোম' : 'Home'}</span>
+          </NavLink>
+          <NavLink
+            to="/triage"
+            className={({ isActive }) =>
+              `flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
+                isActive
+                  ? 'font-semibold text-teal-700 dark:text-teal-400'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              }`
+            }
+          >
+            <Sparkles className="h-5 w-5" />
+            <span>{lang === 'bn' ? 'ট্রায়াজ' : 'Triage'}</span>
+          </NavLink>
+          <NavLink
+            to="/appointments"
+            className={({ isActive }) =>
+              `flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
+                isActive
+                  ? 'font-semibold text-teal-700 dark:text-teal-400'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              }`
+            }
+          >
+            <Calendar className="h-5 w-5" />
+            <span>{lang === 'bn' ? 'বুকিং' : 'Book'}</span>
+          </NavLink>
+          <NavLink
+            to="/shop"
+            className={({ isActive }) =>
+              `relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
+                isActive
+                  ? 'font-semibold text-teal-700 dark:text-teal-400'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              }`
+            }
+          >
+            <div className="relative">
+              <ShoppingBag className="h-5 w-5" />
+              {itemCount > 0 && (
+                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 font-mono text-[10px] font-bold text-white dark:bg-teal-500">
+                  {itemCount}
+                </span>
+              )}
+            </div>
+            <span>{t('navShop')}</span>
+          </NavLink>
+          <NavLink
+            to={user ? dashboardPath : '/auth'}
+            className={({ isActive }) =>
+              `flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
+                isActive
+                  ? 'font-semibold text-teal-700 dark:text-teal-400'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              }`
+            }
+          >
+            <User className="h-5 w-5" />
+            <span>{user ? (lang === 'bn' ? 'পোর্টাল' : 'Portal') : t('signIn')}</span>
+          </NavLink>
+        </div>
+      </nav>
 
       <OfflineIndicator />
     </div>

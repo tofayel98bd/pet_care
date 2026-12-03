@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, ShieldAlert, Siren, Sparkles, Upload } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Calendar, ShieldAlert, Siren, Sparkles, Upload } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { usePreferences } from '../context/PreferencesContext';
 
@@ -61,6 +61,9 @@ export function TriagePage() {
     reader.onload = () => {
       if (typeof reader.result === 'string') setImageBase64(reader.result);
     };
+    reader.onerror = () => {
+      setError('Could not read the selected image file. Please try another photo.');
+    };
     reader.readAsDataURL(file);
   };
 
@@ -106,6 +109,19 @@ export function TriagePage() {
     });
   };
 
+  const handoffToAppointment = () => {
+    const triageNotes = assessment
+      ? `[AI Triage: ${assessment.urgencyLevel} · ${assessment.recommendedSpecialty}] ${assessment.summary}\nSymptoms: ${symptoms}`
+      : symptoms;
+    navigate('/appointments', {
+      state: {
+        species,
+        visitType: 'Checkup',
+        notes: triageNotes,
+      },
+    });
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="border-b border-slate-200 pb-6 dark:border-slate-800">
@@ -118,6 +134,14 @@ export function TriagePage() {
         <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
           {t('trgSubtitle')}
         </p>
+        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
+          <span>
+            {lang === 'bn'
+              ? 'সতর্কতা: এআই ট্রায়াজ শুধুমাত্র প্রাথমিক নির্দেশনার জন্য এবং এটি লাইসেন্সপ্রাপ্ত ভেটেরিনারি ডাক্তারের চিকিৎসার বিকল্প নয়।'
+              : 'Veterinary Disclaimer: AI Triage provides preliminary urgency guidance only and is not a substitute for an in-person veterinary diagnosis.'}
+          </span>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
@@ -344,18 +368,32 @@ export function TriagePage() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={handoffToEmergency}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-500"
-              >
-                <Siren className="h-4 w-4 text-red-400 dark:text-white" />
-                <span>
-                  {lang === 'bn'
-                    ? 'ট্রায়াজ সারাংশসহ জরুরি রেসকিউ পাঠান'
-                    : 'Submit Emergency Rescue with Triage Summary'}
-                </span>
-              </button>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={handoffToAppointment}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500"
+                >
+                  <Calendar className="h-4 w-4" />
+                  <span>
+                    {lang === 'bn'
+                      ? 'ডাক্তারের অ্যাপয়েন্টমেন্ট বুক করুন'
+                      : 'Book Urgent Vet Appointment'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handoffToEmergency}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-red-600 dark:hover:bg-red-700"
+                >
+                  <Siren className="h-4 w-4 text-red-400 dark:text-white" />
+                  <span>
+                    {lang === 'bn'
+                      ? 'জরুরি রেসকিউ পাঠান'
+                      : 'Call Emergency Rescue'}
+                  </span>
+                </button>
+              </div>
 
               <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 {assessment.disclaimer}

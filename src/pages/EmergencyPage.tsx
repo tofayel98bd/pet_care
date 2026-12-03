@@ -54,6 +54,9 @@ export function EmergencyPage() {
         setImageBase64(reader.result);
       }
     };
+    reader.onerror = () => {
+      setError('Could not read the selected image file. Please try another photo.');
+    };
     reader.readAsDataURL(file);
   };
 

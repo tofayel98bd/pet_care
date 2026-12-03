@@ -1,6 +1,18 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Calendar, CheckCircle2, LogOut, Plus, ShoppingBag, Siren, Syringe } from 'lucide-react';
+import {
+  AlertTriangle,
+  BellRing,
+  Calendar,
+  CheckCircle2,
+  LogOut,
+  Plus,
+  Printer,
+  ShoppingBag,
+  Siren,
+  Syringe,
+  Trash2,
+} from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
@@ -10,9 +22,35 @@ interface ClientPet {
   id: number;
   name: string;
   species: string;
+  breed?: string;
   age: string;
+  weight?: string;
   vaccinationNotes?: string;
+  medicalNotes?: string;
   nextVaccineDate?: string;
+}
+
+function getVaccineBadge(nextDate?: string): { label: string; className: string } | null {
+  if (!nextDate) return null;
+  const target = new Date(nextDate);
+  if (Number.isNaN(target.getTime())) return null;
+  const diffDays = Math.ceil((target.getTime() - Date.now()) / 86_400_000);
+  if (diffDays < 0) {
+    return {
+      label: `Overdue (${Math.abs(diffDays)}d)`,
+      className: 'bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-300',
+    };
+  }
+  if (diffDays <= 14) {
+    return {
+      label: diffDays === 0 ? 'Due Today' : `Due in ${diffDays}d`,
+      className: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300',
+    };
+  }
+  return {
+    label: `Due ${nextDate}`,
+    className: 'bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
+  };
 }
 
 interface ClientOrder {
@@ -63,14 +101,30 @@ export function CustomerDashboard() {
 
   const [petName, setPetName] = useState('');
   const [petSpecies, setPetSpecies] = useState('Dog');
+  const [petBreed, setPetBreed] = useState('');
   const [petAge, setPetAge] = useState('');
+  const [petWeight, setPetWeight] = useState('');
   const [vaccinationNotes, setVaccinationNotes] = useState('');
+  const [medicalNotes, setMedicalNotes] = useState('');
   const [nextVaccineDate, setNextVaccineDate] = useState('');
   const [addingPet, setAddingPet] = useState(false);
 
   const [editingPetId, setEditingPetId] = useState<number | null>(null);
+  const [editBreed, setEditBreed] = useState('');
+  const [editWeight, setEditWeight] = useState('');
   const [editVacNotes, setEditVacNotes] = useState('');
+  const [editMedNotes, setEditMedNotes] = useState('');
   const [editVacDate, setEditVacDate] = useState('');
+
+  const [receiptData, setReceiptData] = useState<
+    | { type: 'order'; item: ClientOrder }
+    | { type: 'appointment'; item: ClientAppointment }
+    | null
+  >(null);
+
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -109,16 +163,22 @@ export function CustomerDashboard() {
         body: JSON.stringify({
           name: petName,
           species: petSpecies,
+          breed: petBreed,
           age: petAge || '1 year',
+          weight: petWeight,
           vaccinationNotes,
+          medicalNotes,
           nextVaccineDate,
         }),
       });
       setPetName('');
+      setPetBreed('');
       setPetAge('');
+      setPetWeight('');
       setVaccinationNotes('');
+      setMedicalNotes('');
       setNextVaccineDate('');
-      setNotice('Pet profile saved.');
+      setNotice('Digital Pet Health Card saved.');
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save pet profile.');
@@ -129,7 +189,10 @@ export function CustomerDashboard() {
 
   const startEditVaccine = (pet: ClientPet) => {
     setEditingPetId(pet.id);
+    setEditBreed(pet.breed || '');
+    setEditWeight(pet.weight || '');
     setEditVacNotes(pet.vaccinationNotes || '');
+    setEditMedNotes(pet.medicalNotes || '');
     setEditVacDate(pet.nextVaccineDate || '');
   };
 
@@ -140,15 +203,40 @@ export function CustomerDashboard() {
       await apiFetch(`/api/client/pets/${id}`, {
         method: 'PATCH',
         body: JSON.stringify({
+          breed: editBreed,
+          weight: editWeight,
           vaccinationNotes: editVacNotes,
+          medicalNotes: editMedNotes,
           nextVaccineDate: editVacDate,
         }),
       });
       setEditingPetId(null);
-      setNotice('Vaccination record updated.');
+      setNotice('Pet health card updated.');
       await loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to update vaccination record.');
+      setError(err instanceof Error ? err.message : 'Unable to update pet health card.');
+    }
+  };
+
+  const enableVaccinePushReminder = async (pet: ClientPet) => {
+    setError(null);
+    setNotice(null);
+    try {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+        await Notification.requestPermission();
+      }
+      await apiFetch('/api/v1/realtime/push/subscribe', {
+        method: 'POST',
+        body: JSON.stringify({
+          endpoint: `webpush://${window.location.origin}/client`,
+          topics: ['emergency-updates', 'order-status', 'vaccine-reminders'],
+        }),
+      });
+      setNotice(
+        `Vaccine push reminder enabled for ${pet.name}${pet.nextVaccineDate ? ` (${pet.nextVaccineDate})` : ''}.`,
+      );
+    } catch {
+      setError('Could not enable vaccine push reminder.');
     }
   };
 
@@ -169,6 +257,22 @@ export function CustomerDashboard() {
   const handleLogout = async () => {
     await logout();
     navigate('/');
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmText.trim().toUpperCase() !== 'DELETE') return;
+    setDeletingAccount(true);
+    setError(null);
+    try {
+      await apiFetch('/api/v1/auth/account', { method: 'DELETE' });
+      await logout();
+      navigate('/', { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to delete account.');
+      setShowDeleteDialog(false);
+    } finally {
+      setDeletingAccount(false);
+    }
   };
 
   return (
@@ -273,69 +377,125 @@ export function CustomerDashboard() {
               {lang === 'bn' ? 'এখনও কোনো পোষা প্রাণী যোগ করা হয়নি।' : 'No pets registered yet.'}
             </p>
           ) : (
-            <ul className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
-              {pets.map((p) => (
-                <li key={p.id} className="py-3 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">{p.name}</span>
-                    <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
-                      {p.species} · {p.age}
-                    </span>
-                  </div>
-                  {editingPetId === p.id ? (
-                    <div className="mt-2 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800/70">
-                      <input
-                        type="text"
-                        value={editVacNotes}
-                        onChange={(e) => setEditVacNotes(e.target.value)}
-                        placeholder="Vaccine notes (e.g. Rabies done)"
-                        className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                      />
-                      <input
-                        type="date"
-                        value={editVacDate}
-                        onChange={(e) => setEditVacDate(e.target.value)}
-                        className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                      />
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => savePetVaccine(p.id)}
-                          className="rounded bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 dark:bg-teal-600"
-                        >
-                          Save
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingPetId(null)}
-                          className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="mt-1 flex items-start justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+            <div className="mt-4 space-y-3">
+              {pets.map((p) => {
+                const badge = getVaccineBadge(p.nextVaccineDate);
+                return (
+                  <div
+                    key={p.id}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm dark:border-slate-800 dark:bg-slate-950/60"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p>{p.vaccinationNotes || 'No vaccine notes recorded'}</p>
-                        {p.nextVaccineDate && (
-                          <p className="mt-0.5 font-mono text-teal-700 dark:text-teal-400 tabular-nums">
-                            Next due: {p.nextVaccineDate}
+                        <span className="font-bold text-slate-900 dark:text-slate-100">{p.name}</span>
+                        <span className="ml-2 font-mono text-xs text-slate-500 dark:text-slate-400">
+                          {p.species}
+                          {p.breed ? ` · ${p.breed}` : ''} · {p.age}
+                          {p.weight ? ` · ${p.weight}` : ''}
+                        </span>
+                      </div>
+                      {badge && (
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ${badge.className}`}
+                        >
+                          {badge.label}
+                        </span>
+                      )}
+                    </div>
+                    {editingPetId === p.id ? (
+                      <div className="mt-3 space-y-2 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={editBreed}
+                            onChange={(e) => setEditBreed(e.target.value)}
+                            placeholder="Breed (e.g. Golden Retriever)"
+                            className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          />
+                          <input
+                            type="text"
+                            value={editWeight}
+                            onChange={(e) => setEditWeight(e.target.value)}
+                            placeholder="Weight (e.g. 12 kg)"
+                            className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          />
+                        </div>
+                        <input
+                          type="text"
+                          value={editVacNotes}
+                          onChange={(e) => setEditVacNotes(e.target.value)}
+                          placeholder="Vaccine notes (e.g. Rabies done)"
+                          className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        />
+                        <input
+                          type="text"
+                          value={editMedNotes}
+                          onChange={(e) => setEditMedNotes(e.target.value)}
+                          placeholder="Medical / allergy notes"
+                          className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        />
+                        <input
+                          type="date"
+                          value={editVacDate}
+                          onChange={(e) => setEditVacDate(e.target.value)}
+                          className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => savePetVaccine(p.id)}
+                            className="rounded bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 dark:bg-teal-600"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingPetId(null)}
+                            className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                        <p>
+                          <span className="font-semibold text-slate-700 dark:text-slate-300">
+                            Vaccines:
+                          </span>{' '}
+                          {p.vaccinationNotes || 'No vaccine notes recorded'}
+                        </p>
+                        {p.medicalNotes && (
+                          <p>
+                            <span className="font-semibold text-slate-700 dark:text-slate-300">
+                              Medical:
+                            </span>{' '}
+                            {p.medicalNotes}
                           </p>
                         )}
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                          <button
+                            type="button"
+                            onClick={() => enableVaccinePushReminder(p)}
+                            className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline dark:text-teal-400"
+                          >
+                            <BellRing className="h-3 w-3" />
+                            <span>{lang === 'bn' ? 'রিমাইন্ডার চালু করুন' : 'Push Reminder'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => startEditVaccine(p)}
+                            className="font-semibold text-slate-700 hover:underline dark:text-slate-300"
+                          >
+                            {lang === 'bn' ? 'হেলথ কার্ড আপডেট' : 'Edit Health Card'}
+                          </button>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => startEditVaccine(p)}
-                        className="shrink-0 font-semibold text-teal-700 hover:underline dark:text-teal-400"
-                      >
-                        {lang === 'bn' ? 'আপডেট' : 'Update'}
-                      </button>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           )}
 
           <form
@@ -343,7 +503,7 @@ export function CustomerDashboard() {
             className="mt-5 space-y-3 border-t border-slate-200 pt-4 dark:border-slate-800"
           >
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              {lang === 'bn' ? 'নতুন পোষা প্রাণী যোগ করুন' : 'Add a Pet Profile'}
+              {lang === 'bn' ? 'নতুন পোষা প্রাণী যোগ করুন' : 'Add Digital Pet Health Card'}
             </p>
             <input
               type="text"
@@ -366,9 +526,25 @@ export function CustomerDashboard() {
               </select>
               <input
                 type="text"
+                value={petBreed}
+                onChange={(e) => setPetBreed(e.target.value)}
+                placeholder="Breed (optional)"
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="text"
                 value={petAge}
                 onChange={(e) => setPetAge(e.target.value)}
                 placeholder="Age (e.g. 2 yrs)"
+                className={INPUT_CLASS}
+              />
+              <input
+                type="text"
+                value={petWeight}
+                onChange={(e) => setPetWeight(e.target.value)}
+                placeholder="Weight (e.g. 8 kg)"
                 className={INPUT_CLASS}
               />
             </div>
@@ -377,6 +553,13 @@ export function CustomerDashboard() {
               value={vaccinationNotes}
               onChange={(e) => setVaccinationNotes(e.target.value)}
               placeholder="Vaccination status (optional)"
+              className={INPUT_CLASS}
+            />
+            <input
+              type="text"
+              value={medicalNotes}
+              onChange={(e) => setMedicalNotes(e.target.value)}
+              placeholder="Medical / allergy notes (optional)"
               className={INPUT_CLASS}
             />
             <div>
@@ -446,17 +629,25 @@ export function CustomerDashboard() {
                         <td className="py-2.5 pr-4 text-slate-600 dark:text-slate-300">{a.doctorName}</td>
                         <td className="py-2.5 pr-4 font-medium text-teal-700 dark:text-teal-400">{a.status}</td>
                         <td className="py-2.5 text-right">
-                          {a.status === 'Scheduled' ? (
+                          <div className="inline-flex items-center justify-end gap-3">
                             <button
                               type="button"
-                              onClick={() => cancelAppointment(a.id)}
-                              className="text-xs font-semibold text-red-700 hover:underline dark:text-red-400"
+                              onClick={() => setReceiptData({ type: 'appointment', item: a })}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400"
                             >
-                              Cancel
+                              <Printer className="h-3.5 w-3.5" />
+                              <span>Receipt</span>
                             </button>
-                          ) : (
-                            <span className="font-mono text-xs text-slate-400">—</span>
-                          )}
+                            {a.status === 'Scheduled' && (
+                              <button
+                                type="button"
+                                onClick={() => cancelAppointment(a.id)}
+                                className="text-xs font-semibold text-red-700 hover:underline dark:text-red-400"
+                              >
+                                Cancel
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -486,13 +677,14 @@ export function CustomerDashboard() {
                     <th className="py-2 pr-4">Ref</th>
                     <th className="py-2 pr-4">Payment</th>
                     <th className="py-2 pr-4">Status</th>
-                    <th className="py-2 text-right">Amount</th>
+                    <th className="py-2 pr-4 text-right">Amount</th>
+                    <th className="py-2 text-right">Receipt</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {orders.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-6 text-center text-slate-500 dark:text-slate-400">
+                      <td colSpan={5} className="py-6 text-center text-slate-500 dark:text-slate-400">
                         No shop orders yet.
                       </td>
                     </tr>
@@ -504,8 +696,18 @@ export function CustomerDashboard() {
                         </td>
                         <td className="py-2.5 pr-4 text-slate-600 dark:text-slate-300">{o.paymentMethod}</td>
                         <td className="py-2.5 pr-4 font-medium text-slate-900 dark:text-slate-100">{o.status}</td>
-                        <td className="py-2.5 text-right font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                        <td className="py-2.5 pr-4 text-right font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                           {o.totalAmount.toLocaleString()} BDT
+                        </td>
+                        <td className="py-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => setReceiptData({ type: 'order', item: o })}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400"
+                          >
+                            <Printer className="h-3.5 w-3.5" />
+                            <span>Receipt</span>
+                          </button>
                         </td>
                       </tr>
                     ))
@@ -563,6 +765,200 @@ export function CustomerDashboard() {
           </section>
         </div>
       </div>
+
+      {/* Account Settings / Google Play Mandatory Account Deletion */}
+      <section className="mt-8 rounded-xl border border-red-200 bg-white p-6 dark:border-red-900/60 dark:bg-slate-900">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              {lang === 'bn' ? 'অ্যাকাউন্ট মুছে ফেলুন' : 'Account Settings & Deletion'}
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              {lang === 'bn'
+                ? 'স্থায়ীভাবে আপনার অ্যাকাউন্ট, পোষা প্রাণীর প্রোফাইল এবং অ্যাপয়েন্টমেন্ট তথ্য মুছে ফেলুন।'
+                : 'Permanently delete your account, registered pet profiles, and personal appointment data.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteConfirmText('');
+              setShowDeleteDialog(true);
+            }}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300 dark:hover:bg-red-900/60"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>{lang === 'bn' ? 'অ্যাকাউন্ট মুছুন' : 'Delete Account'}</span>
+          </button>
+        </div>
+      </section>
+
+      {showDeleteDialog && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-title"
+        >
+          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div>
+                <h3
+                  id="delete-account-title"
+                  className="text-base font-bold text-slate-900 dark:text-slate-100"
+                >
+                  {lang === 'bn' ? 'অ্যাকাউন্ট স্থায়ীভাবে মুছবেন?' : 'Permanently Delete Account?'}
+                </h3>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+                  This action cannot be undone. Your profile, pet records, scheduled appointments,
+                  and notification subscriptions will be permanently removed.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <label
+                htmlFor="confirm-delete-input"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
+                Type <span className="font-mono text-red-700 dark:text-red-400">DELETE</span> to
+                confirm
+              </label>
+              <input
+                id="confirm-delete-input"
+                type="text"
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                placeholder="DELETE"
+                className={`${INPUT_CLASS} mt-1.5 font-mono`}
+              />
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => setShowDeleteDialog(false)}
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingAccount || deleteConfirmText.trim().toUpperCase() !== 'DELETE'}
+                onClick={handleDeleteAccount}
+                className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              >
+                {deletingAccount ? 'Deleting...' : 'Delete My Account'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {receiptData && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="border-b border-slate-200 pb-4 dark:border-slate-800">
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-teal-700 dark:text-teal-400">
+                Pets Care Hospital BD · Official Receipt
+              </p>
+              <h3 className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
+                {receiptData.type === 'order'
+                  ? `Order Receipt · ${receiptData.item.transactionId}`
+                  : `Appointment Slip · #${receiptData.item.id}`}
+              </h3>
+            </div>
+
+            {receiptData.type === 'order' ? (
+              <dl className="mt-4 space-y-2.5 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Customer</dt>
+                  <dd className="font-medium text-slate-900 dark:text-slate-100">{user?.fullName}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Transaction Ref</dt>
+                  <dd className="font-mono text-xs text-slate-900 dark:text-slate-100">
+                    {receiptData.item.transactionId}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Payment Method</dt>
+                  <dd className="text-slate-900 dark:text-slate-100">
+                    {receiptData.item.paymentMethod}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Status</dt>
+                  <dd className="font-semibold text-teal-700 dark:text-teal-400">
+                    {receiptData.item.status}
+                  </dd>
+                </div>
+                <div className="flex justify-between border-t border-slate-200 pt-2.5 dark:border-slate-800">
+                  <dt className="font-bold text-slate-900 dark:text-slate-100">Total Amount</dt>
+                  <dd className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                    {receiptData.item.totalAmount.toLocaleString()} BDT
+                  </dd>
+                </div>
+              </dl>
+            ) : (
+              <dl className="mt-4 space-y-2.5 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Pet &amp; Species</dt>
+                  <dd className="font-medium text-slate-900 dark:text-slate-100">
+                    {receiptData.item.petName} ({receiptData.item.species})
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Visit Type</dt>
+                  <dd className="text-slate-900 dark:text-slate-100">{receiptData.item.visitType}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Veterinarian</dt>
+                  <dd className="text-slate-900 dark:text-slate-100">{receiptData.item.doctorName}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Schedule</dt>
+                  <dd className="font-mono text-xs text-slate-900 dark:text-slate-100">
+                    {receiptData.item.appointmentDate} · {receiptData.item.timeSlot}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-500 dark:text-slate-400">Status</dt>
+                  <dd className="font-semibold text-teal-700 dark:text-teal-400">
+                    {receiptData.item.status}
+                  </dd>
+                </div>
+              </dl>
+            )}
+
+            <div className="mt-6 flex justify-end gap-2.5 print:hidden">
+              <button
+                type="button"
+                onClick={() => setReceiptData(null)}
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 dark:bg-teal-600"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>Print / Save PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -19,12 +19,15 @@ export function HomePage() {
     <div>
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-slate-200 bg-slate-950 text-white dark:border-slate-800">
-        <img
-          src="/hero_bg.png"
-          alt="Pets Care Hospital emergency veterinary clinic"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover opacity-35"
-        />
+        <picture>
+          <source srcSet="/hero_bg.webp" type="image/webp" />
+          <img
+            src="/hero_bg.png"
+            alt="Pets Care Hospital emergency veterinary clinic"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 h-full w-full object-cover opacity-35"
+          />
+        </picture>
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
           <div className="max-w-2xl">
             <p className="font-mono text-xs font-medium uppercase tracking-widest text-teal-300">
@@ -216,20 +219,28 @@ export function HomePage() {
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="grid grid-cols-2 gap-4">
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800">
-              <img
-                src="/vet_dog.png"
-                alt="Veterinarian examining a rescued dog"
-                referrerPolicy="no-referrer"
-                className="h-64 w-full object-cover"
-              />
+              <picture>
+                <source srcSet="/vet_dog.webp" type="image/webp" />
+                <img
+                  src="/vet_dog.png"
+                  alt="Veterinarian examining a rescued dog"
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-64 w-full object-cover"
+                />
+              </picture>
             </div>
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800">
-              <img
-                src="/why_choose_us.png"
-                alt="Pets Care Hospital recovery ward"
-                referrerPolicy="no-referrer"
-                className="h-64 w-full object-cover"
-              />
+              <picture>
+                <source srcSet="/why_choose_us.webp" type="image/webp" />
+                <img
+                  src="/why_choose_us.png"
+                  alt="Pets Care Hospital recovery ward"
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-64 w-full object-cover"
+                />
+              </picture>
             </div>
           </div>
 

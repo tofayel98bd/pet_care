@@ -4,11 +4,11 @@ import { usePWAInstall } from '../hooks/usePWAInstall';
 import { usePreferences } from '../context/PreferencesContext';
 
 export function PWAInstallButton({ compact = false }: { compact?: boolean }) {
-  const { canInstall, hasNativePrompt, isIOS, install } = usePWAInstall();
+  const { canInstall, isInstalled, hasNativePrompt, isIOS, install } = usePWAInstall();
   const { t } = usePreferences();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
 
-  if (!canInstall) return null;
+  if (isInstalled || !canInstall) return null;
 
   const handleClick = async () => {
     if (hasNativePrompt) {

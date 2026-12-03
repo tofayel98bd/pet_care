@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
   adoptionPets,
@@ -54,6 +54,14 @@ export async function ensureSeeded(): Promise<void> {
 }
 
 async function runInitialSeed(): Promise<void> {
+  // Ensure new pet health card columns exist on pre-existing PostgreSQL tables
+  await db.execute(sql`
+    ALTER TABLE pets
+      ADD COLUMN IF NOT EXISTS breed text NOT NULL DEFAULT '',
+      ADD COLUMN IF NOT EXISTS weight text NOT NULL DEFAULT '',
+      ADD COLUMN IF NOT EXISTS medical_notes text NOT NULL DEFAULT '';
+  `);
+
   const existingUsers = await db.select({ id: users.id }).from(users).limit(1);
   if (existingUsers.length > 0) {
     // Sync ADMIN_PASSWORD env var if set and admin currently has no password hash

@@ -31,11 +31,35 @@ interface RefreshTokenRecord {
 }
 
 const JWT_SECRET = process.env.JWT_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET?.trim()) {
+  console.warn(
+    '[SECURITY] JWT_SECRET is not set in production. Ephemeral secret generated; sessions will reset on restart.',
+  );
+}
 const ACCESS_TTL_MS = Number(process.env.JWT_ACCESS_EXPIRATION_MS || 15 * 60 * 1000);
 const REFRESH_TTL_MS = Number(process.env.JWT_REFRESH_EXPIRATION_MS || 7 * 24 * 60 * 60 * 1000);
 const REFRESH_COOKIE_NAME = 'petscare_refresh';
 
 const refreshTokens = new Map<string, RefreshTokenRecord>();
+
+function pruneExpiredRefreshTokens(): void {
+  const now = Date.now();
+  for (const [key, record] of refreshTokens.entries()) {
+    if (record.expiresAt < now) {
+      refreshTokens.delete(key);
+    }
+  }
+}
+
+setInterval(pruneExpiredRefreshTokens, 15 * 60 * 1000).unref();
+
+export function revokeUserRefreshTokens(userId: number): void {
+  for (const [key, record] of refreshTokens.entries()) {
+    if (record.userId === userId) {
+      refreshTokens.delete(key);
+    }
+  }
+}
 
 export function toAuthUser(row: typeof users.$inferSelect): AuthUser {
   return {

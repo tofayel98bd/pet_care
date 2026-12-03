@@ -14,7 +14,13 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'hero_bg.png', 'vet_dog.png', 'why_choose_us.png'],
+      includeAssets: [
+        'icon.svg',
+        'apple-touch-icon.png',
+        'hero_bg.webp',
+        'vet_dog.webp',
+        'why_choose_us.webp',
+      ],
       manifest: {
         id: '/',
         name: 'Pets Care Hospital',
@@ -23,7 +29,7 @@ export default defineConfig({
         theme_color: '#0f766e',
         background_color: '#f8fafc',
         display: 'standalone',
-        orientation: 'portrait-primary',
+        orientation: 'portrait',
         scope: '/',
         start_url: '/',
         icons: [
@@ -48,9 +54,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,webp,svg,woff2}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/\.well-known\//],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/api/shop/products') || url.pathname.startsWith('/api/adoption/list'),

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { KeyRound, ShieldCheck, UserPlus } from 'lucide-react';
 import { apiFetch, ApiError } from '../lib/api';
 import { dashboardPathForRole, useAuth } from '../context/AuthContext';
@@ -454,6 +454,18 @@ export function AuthPage() {
                 </button>
               </form>
             )}
+
+            <p className="mt-6 border-t border-slate-200 pt-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+              {lang === 'bn' ? 'সাইন ইন বা নিবন্ধন করার মাধ্যমে আপনি আমাদের ' : 'By signing in or registering, you agree to our '}
+              <Link to="/terms" className="font-semibold text-teal-700 hover:underline dark:text-teal-400">
+                {lang === 'bn' ? 'শর্তাবলী' : 'Terms of Service'}
+              </Link>{' '}
+              {lang === 'bn' ? 'এবং ' : 'and '}
+              <Link to="/privacy-policy" className="font-semibold text-teal-700 hover:underline dark:text-teal-400">
+                {lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy Policy'}
+              </Link>
+              {lang === 'bn' ? ' মেনে নিচ্ছেন।' : '.'}
+            </p>
           </div>
         </div>
 

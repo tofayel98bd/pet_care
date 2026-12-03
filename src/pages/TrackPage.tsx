@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, RefreshCw, Search } from 'lucide-react';
+import { Check, Printer, RefreshCw, Search } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { usePreferences } from '../context/PreferencesContext';
 
@@ -182,6 +182,17 @@ export function TrackPage() {
         </div>
       </form>
 
+      {loading && !result && (
+        <div className="mt-6 animate-pulse rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="h-5 w-48 rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="mt-4 grid gap-3 sm:grid-cols-5">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <div key={n} className="h-16 rounded-lg bg-slate-200 dark:bg-slate-800" />
+            ))}
+          </div>
+        </div>
+      )}
+
       {error && (
         <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
           {error}
@@ -202,7 +213,7 @@ export function TrackPage() {
                 {lang === 'bn' ? 'আবেদনকারী' : 'Applicant'}: {result.applicantName} · {result.location}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
               <button
                 type="button"
                 onClick={() => setAutoRefresh((v) => !v)}
@@ -221,6 +232,14 @@ export function TrackPage() {
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>{t('refresh')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>{lang === 'bn' ? 'প্রিন্ট' : 'Print'}</span>
               </button>
             </div>
           </div>
