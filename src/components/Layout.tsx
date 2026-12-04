@@ -1,6 +1,18 @@
 import React, { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { HeartPulse, Menu, Moon, ShoppingBag, Sun, X } from 'lucide-react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import {
+  Calendar,
+  HeartPulse,
+  House,
+  Menu,
+  Moon,
+  MoreVertical,
+  ShoppingBag,
+  Sparkles,
+  Sun,
+  User,
+  X,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { usePreferences } from '../context/PreferencesContext';
@@ -11,9 +23,10 @@ import { OfflineIndicator } from './OfflineIndicator';
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, dashboardPath, logout } = useAuth();
   const { itemCount } = useCart();
-  const { theme, lang, setTheme, setLang, t } = usePreferences();
+  const { theme, lang, setTheme, toggleTheme, setLang, toggleLang, t } = usePreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const navLinks = [
     { to: '/emergency', label: t('navEmergency') },
@@ -21,6 +34,52 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { to: '/triage', label: t('navTriage') },
     { to: '/shop', label: t('navShop') },
     { to: '/adoption', label: t('navAdoption') },
+  ];
+
+  const secondaryMenuLinks = [
+    { to: '/emergency', label: t('navEmergencyRescue') },
+    { to: '/track', label: t('navLiveTracking') },
+    { to: '/adoption', label: t('navAdoption') },
+    { to: '/donate', label: t('navDonate') },
+  ];
+
+  const portalTarget = user ? dashboardPath : '/login';
+  const isPortalActive = ['/auth', '/login', '/dashboard', '/doctor', '/rescue', '/admin'].includes(
+    location.pathname,
+  );
+
+  const bottomTabs = [
+    {
+      to: '/',
+      label: t('tabHome'),
+      icon: House,
+      active: location.pathname === '/',
+    },
+    {
+      to: '/triage',
+      label: t('tabTriage'),
+      icon: Sparkles,
+      active: location.pathname === '/triage',
+    },
+    {
+      to: '/appointments',
+      label: t('tabBooking'),
+      icon: Calendar,
+      active: location.pathname === '/appointments',
+    },
+    {
+      to: '/shop',
+      label: t('tabShop'),
+      icon: ShoppingBag,
+      active: location.pathname === '/shop',
+      badgeCount: itemCount,
+    },
+    {
+      to: portalTarget,
+      label: t('tabPortal'),
+      icon: User,
+      active: isPortalActive,
+    },
   ];
 
   const portalLabel = () => {
@@ -46,21 +105,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F8FAFC] text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F8FAFC] pb-20 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100 md:pb-0">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-6 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-6 sm:px-6 lg:px-8">
           {/* Brand Wordmark */}
           <Link
             to="/"
-            className="flex min-w-0 items-center gap-2 text-sm font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:gap-2.5 sm:text-base"
+            onClick={() => setMobileOpen(false)}
+            className="flex min-w-0 items-center gap-1.5 text-[13px] font-extrabold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap sm:gap-2.5 sm:text-base"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white dark:bg-teal-600">
-              <HeartPulse className="h-4 w-4" />
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white dark:bg-teal-600 sm:h-8 sm:w-8">
+              <HeartPulse className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </span>
-            <span className="truncate">{t('brand')}</span>
+            <span>{t('brand')}</span>
           </Link>
 
-          {/* Primary Navigation (5 concise links) */}
+          {/* Primary Navigation (Desktop — 5 concise links) */}
           <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary navigation">
             {navLinks.map((item) => (
               <NavLink
@@ -80,18 +140,42 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          {/* Controls: Language Toggle (EN / বাংলা), Theme Toggle (Bright / Dark), Install App, Primary Action */}
+          {/* Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Mobile Compact Single-Button Toggles (< md) so Brand Title Never Truncates */}
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label={`Switch language to ${t('langSwitchLabel')}`}
+              className="inline-flex h-8 min-w-[42px] items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-2 text-xs font-semibold text-teal-800 transition hover:bg-slate-200/70 dark:border-slate-700 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-700 md:hidden whitespace-nowrap"
+            >
+              {t('langSwitchLabel')}
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? t('modeBright') : t('modeDark')}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-700 transition hover:bg-slate-200/70 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700 md:hidden"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 shrink-0" />
+              ) : (
+                <Moon className="h-4 w-4 shrink-0 text-slate-700" />
+              )}
+            </button>
+
+            {/* Desktop & Tablet Segmented Language Selector (>= md) */}
             <div
               role="group"
               aria-label="Language selector"
-              className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 shrink-0"
+              className="hidden h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 md:inline-flex shrink-0"
             >
               <button
                 type="button"
                 onClick={() => setLang('en')}
                 aria-pressed={lang === 'en'}
-                className={`inline-flex h-full items-center rounded-md px-1.5 sm:px-2 text-xs font-semibold transition whitespace-nowrap ${
+                className={`inline-flex h-full items-center rounded-md px-2 text-xs font-semibold transition whitespace-nowrap ${
                   lang === 'en'
                     ? 'bg-white text-teal-800 shadow-xs dark:bg-slate-950 dark:text-teal-300'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -103,7 +187,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setLang('bn')}
                 aria-pressed={lang === 'bn'}
-                className={`inline-flex h-full items-center rounded-md px-1.5 sm:px-2 text-xs font-semibold transition whitespace-nowrap ${
+                className={`inline-flex h-full items-center rounded-md px-2 text-xs font-semibold transition whitespace-nowrap ${
                   lang === 'bn'
                     ? 'bg-white text-teal-800 shadow-xs dark:bg-slate-950 dark:text-teal-300'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -113,41 +197,43 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </button>
             </div>
 
+            {/* Desktop & Tablet Segmented Theme Selector (>= md) */}
             <div
               role="group"
               aria-label="Theme mode selector"
-              className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 shrink-0"
+              className="hidden h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 md:inline-flex shrink-0"
             >
               <button
                 type="button"
                 onClick={() => setTheme('light')}
                 aria-pressed={theme === 'light'}
                 aria-label={t('modeBright')}
-                className={`inline-flex h-full items-center gap-1 rounded-md px-1.5 sm:px-2 text-xs font-semibold transition whitespace-nowrap ${
+                className={`inline-flex h-full items-center gap-1 rounded-md px-2 text-xs font-semibold transition whitespace-nowrap ${
                   theme === 'light'
                     ? 'bg-white text-amber-600 shadow-xs'
                     : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <Sun className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden sm:inline">{t('modeBright')}</span>
+                <span>{t('modeBright')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTheme('dark')}
                 aria-pressed={theme === 'dark'}
                 aria-label={t('modeDark')}
-                className={`inline-flex h-full items-center gap-1 rounded-md px-1.5 sm:px-2 text-xs font-semibold transition whitespace-nowrap ${
+                className={`inline-flex h-full items-center gap-1 rounded-md px-2 text-xs font-semibold transition whitespace-nowrap ${
                   theme === 'dark'
                     ? 'bg-slate-950 text-teal-300 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <Moon className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden sm:inline">{t('modeDark')}</span>
+                <span>{t('modeDark')}</span>
               </button>
             </div>
 
+            {/* Desktop Primary Actions (>= lg) */}
             <div className="hidden items-center gap-2 lg:flex shrink-0">
               <PWAInstallButton variant="navbar" />
               {user ? (
@@ -167,26 +253,52 @@ export function Layout({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            {/* Mobile Drawer Trigger */}
+            {/* Secondary More / Tablet Menu Trigger (< lg) */}
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
-              aria-label="Toggle navigation menu"
+              aria-expanded={mobileOpen}
+              aria-label={t('menuMore')}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 md:h-9 md:w-9 lg:hidden"
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileOpen ? (
+                <X className="h-4 w-4 md:h-5 md:w-5" />
+              ) : (
+                <>
+                  <MoreVertical className="h-4 w-4 md:hidden" />
+                  <Menu className="hidden h-5 w-5 md:block" />
+                </>
+              )}
             </button>
           </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile Secondary Menu / Tablet Navigation Drawer */}
         {mobileOpen && (
-          <div className="border-t border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-900 lg:hidden">
-            <div className="flex flex-col gap-2">
-              {navLinks.map((item) => (
+          <div className="border-t border-slate-200 bg-white px-4 py-4 shadow-lg dark:border-slate-800 dark:bg-slate-900 lg:hidden">
+            <div className="flex flex-col gap-1.5">
+              {/* Secondary pages not in the 5 mobile bottom tabs */}
+              {secondaryMenuLinks.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                      isActive
+                        ? 'bg-teal-50 font-semibold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300'
+                        : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+
+              {/* Tablet-only primary links (md to lg, where bottom nav is hidden) */}
+              <div className="hidden flex-col gap-1.5 border-t border-slate-200 pt-2 dark:border-slate-800 md:flex">
+                <NavLink
+                  to="/triage"
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
                     `rounded-lg px-3 py-2 text-sm font-medium ${
@@ -196,24 +308,37 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     }`
                   }
                 >
-                  {item.label}
-                  {item.to === '/shop' && itemCount > 0 ? ` (${itemCount})` : ''}
+                  {t('navTriage')}
                 </NavLink>
-              ))}
-              <NavLink
-                to="/appointments"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                {t('navAppointments')}
-              </NavLink>
-              <NavLink
-                to="/donate"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                {t('navDonate')}
-              </NavLink>
+                <NavLink
+                  to="/appointments"
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `rounded-lg px-3 py-2 text-sm font-medium ${
+                      isActive
+                        ? 'bg-teal-50 font-semibold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300'
+                        : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'
+                    }`
+                  }
+                >
+                  {t('navAppointments')}
+                </NavLink>
+                <NavLink
+                  to="/shop"
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `rounded-lg px-3 py-2 text-sm font-medium ${
+                      isActive
+                        ? 'bg-teal-50 font-semibold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300'
+                        : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800'
+                    }`
+                  }
+                >
+                  {t('navShop')}
+                  {itemCount > 0 ? ` (${itemCount})` : ''}
+                </NavLink>
+              </div>
+
               <div className="mt-2 flex flex-col gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
                 <PWAInstallButton variant="drawer" onAction={() => setMobileOpen(false)} />
                 {user ? (
@@ -221,23 +346,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <Link
                       to={dashboardPath}
                       onClick={() => setMobileOpen(false)}
-                      className="rounded-lg bg-teal-700 px-3 py-2 text-center text-sm font-semibold text-white dark:bg-teal-600"
+                      className="rounded-lg bg-teal-700 px-3 py-2.5 text-center text-sm font-semibold text-white dark:bg-teal-600"
                     >
                       {t('openPortal')} ({user.fullName})
                     </Link>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                      className="rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       {t('signOut')}
                     </button>
                   </>
                 ) : (
                   <Link
-                    to="/auth"
+                    to="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="rounded-lg bg-teal-700 px-3 py-2 text-center text-sm font-semibold text-white dark:bg-teal-600"
+                    className="rounded-lg bg-teal-700 px-3 py-2.5 text-center text-sm font-semibold text-white dark:bg-teal-600"
                   >
                     {t('signInRegister')}
                   </Link>
@@ -356,6 +481,52 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+
+      {/* Native-App-Style Fixed Bottom Navigation Bar (Mobile Only) */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="fixed bottom-0 inset-x-0 z-50 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 md:hidden print:hidden"
+      >
+        <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-stretch">
+          {bottomTabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <Link
+                key={tab.to}
+                to={tab.to}
+                onClick={() => setMobileOpen(false)}
+                aria-current={tab.active ? 'page' : undefined}
+                className={`relative flex min-h-[48px] flex-col items-center justify-center gap-1 px-1 transition-colors ${
+                  tab.active
+                    ? 'font-semibold text-teal-700 dark:text-teal-400'
+                    : 'font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                }`}
+              >
+                {tab.active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 h-0.5 w-8 rounded-full bg-teal-600 dark:bg-teal-400"
+                  />
+                )}
+                <span className="relative inline-flex items-center justify-center">
+                  <Icon
+                    className="h-5 w-5 shrink-0"
+                    strokeWidth={tab.active ? 2.3 : 1.85}
+                  />
+                  {tab.badgeCount && tab.badgeCount > 0 ? (
+                    <span className="absolute -right-2 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-600 px-1 text-[10px] font-bold leading-none text-white dark:bg-teal-500">
+                      {tab.badgeCount > 9 ? '9+' : tab.badgeCount}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="max-w-full truncate text-[11px] leading-none whitespace-nowrap">
+                  {tab.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
 
       <OfflineIndicator />
     </div>
