@@ -163,6 +163,9 @@ const TRANSLATIONS = {
 
     // Common / PWA
     installApp: 'Install App',
+    getApp: 'Get App',
+    installDesktopTooltip: 'Install Desktop Web App',
+    installMobileTooltip: 'Install Pets Care Hospital App',
     alertsActive: 'Alerts Active',
     enablePush: 'Enable Push Alerts',
     refresh: 'Refresh',
@@ -323,6 +326,9 @@ const TRANSLATIONS = {
 
     // Common / PWA
     installApp: 'অ্যাপ ইনস্টল',
+    getApp: 'অ্যাপ ইনস্টল',
+    installDesktopTooltip: 'ডেস্কটপ ওয়েব অ্যাপ ইনস্টল করুন',
+    installMobileTooltip: 'পেটস কেয়ার হাসপাতাল অ্যাপ ইনস্টল করুন',
     alertsActive: 'অ্যালার্ট চালু',
     enablePush: 'পুশ অ্যালার্ট চালু করুন',
     refresh: 'রিফ্রেশ',

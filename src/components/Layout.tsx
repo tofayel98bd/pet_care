@@ -1,17 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import {
-  Calendar,
-  HeartPulse,
-  Home,
-  Menu,
-  Moon,
-  ShoppingBag,
-  Sparkles,
-  Sun,
-  User,
-  X,
-} from 'lucide-react';
+import { HeartPulse, Menu, Moon, ShoppingBag, Sun, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { usePreferences } from '../context/PreferencesContext';
@@ -57,13 +46,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F8FAFC] text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95 print:hidden">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F8FAFC] text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-6 sm:px-6 lg:px-8">
           {/* Brand Wordmark */}
           <Link
             to="/"
-            className="flex min-w-0 flex-1 items-center gap-2 text-sm font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:flex-initial sm:gap-2.5 sm:text-base"
+            className="flex min-w-0 items-center gap-2 text-sm font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:gap-2.5 sm:text-base"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white dark:bg-teal-600">
               <HeartPulse className="h-4 w-4" />
@@ -91,29 +80,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          {/* Controls: Language Toggle (EN / বাংলা), Theme Toggle (Bright / Dark), Primary Action */}
+          {/* Controls: Language Toggle (EN / বাংলা), Theme Toggle (Bright / Dark), Install App, Primary Action */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Compact Mobile Language Toggle */}
-            <button
-              type="button"
-              onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}
-              aria-label="Switch language"
-              className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-teal-800 transition hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-700 sm:hidden"
-            >
-              {lang === 'en' ? 'বাংলা' : 'EN'}
-            </button>
-
-            {/* Desktop/Tablet Language Pill */}
             <div
               role="group"
               aria-label="Language selector"
-              className="hidden h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 shrink-0 sm:inline-flex"
+              className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 shrink-0"
             >
               <button
                 type="button"
                 onClick={() => setLang('en')}
                 aria-pressed={lang === 'en'}
-                className={`inline-flex h-full items-center rounded-md px-2 text-xs font-semibold transition whitespace-nowrap ${
+                className={`inline-flex h-full items-center rounded-md px-1.5 sm:px-2 text-xs font-semibold transition whitespace-nowrap ${
                   lang === 'en'
                     ? 'bg-white text-teal-800 shadow-xs dark:bg-slate-950 dark:text-teal-300'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -125,7 +103,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setLang('bn')}
                 aria-pressed={lang === 'bn'}
-                className={`inline-flex h-full items-center rounded-md px-2 text-xs font-semibold transition whitespace-nowrap ${
+                className={`inline-flex h-full items-center rounded-md px-1.5 sm:px-2 text-xs font-semibold transition whitespace-nowrap ${
                   lang === 'bn'
                     ? 'bg-white text-teal-800 shadow-xs dark:bg-slate-950 dark:text-teal-300'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -135,28 +113,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </button>
             </div>
 
-            {/* Compact Mobile Theme Icon Button */}
-            <button
-              type="button"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              aria-label={theme === 'dark' ? t('modeBright') : t('modeDark')}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-700 transition hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-400 dark:hover:bg-slate-700 sm:hidden"
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-
-            {/* Desktop/Tablet Theme Pill */}
             <div
               role="group"
               aria-label="Theme mode selector"
-              className="hidden h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 shrink-0 sm:inline-flex"
+              className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800 shrink-0"
             >
               <button
                 type="button"
                 onClick={() => setTheme('light')}
                 aria-pressed={theme === 'light'}
                 aria-label={t('modeBright')}
-                className={`inline-flex h-full items-center gap-1 rounded-md px-2 text-xs font-semibold transition whitespace-nowrap ${
+                className={`inline-flex h-full items-center gap-1 rounded-md px-1.5 sm:px-2 text-xs font-semibold transition whitespace-nowrap ${
                   theme === 'light'
                     ? 'bg-white text-amber-600 shadow-xs'
                     : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -170,7 +137,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 onClick={() => setTheme('dark')}
                 aria-pressed={theme === 'dark'}
                 aria-label={t('modeDark')}
-                className={`inline-flex h-full items-center gap-1 rounded-md px-2 text-xs font-semibold transition whitespace-nowrap ${
+                className={`inline-flex h-full items-center gap-1 rounded-md px-1.5 sm:px-2 text-xs font-semibold transition whitespace-nowrap ${
                   theme === 'dark'
                     ? 'bg-slate-950 text-teal-300 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -181,7 +148,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </button>
             </div>
 
-            <div className="hidden items-center lg:flex shrink-0">
+            <div className="hidden items-center gap-2 lg:flex shrink-0">
+              <PWAInstallButton variant="navbar" />
               {user ? (
                 <Link
                   to={dashboardPath}
@@ -247,6 +215,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 {t('navDonate')}
               </NavLink>
               <div className="mt-2 flex flex-col gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+                <PWAInstallButton variant="drawer" onAction={() => setMobileOpen(false)} />
                 {user ? (
                   <>
                     <Link
@@ -281,7 +250,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-slate-200 bg-white pb-20 dark:border-slate-800 dark:bg-slate-900 lg:pb-0 print:hidden">
+      <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid gap-10 md:grid-cols-4">
             <div className="md:col-span-2">
@@ -383,100 +352,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <p>
               &copy; {new Date().getFullYear()} {t('brand')}. {t('footerRights')}
             </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <Link to="/privacy-policy" className="hover:text-teal-700 dark:hover:text-teal-400">
-                {lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy Policy'}
-              </Link>
-              <Link to="/terms" className="hover:text-teal-700 dark:hover:text-teal-400">
-                {lang === 'bn' ? 'শর্তাবলী' : 'Terms of Service'}
-              </Link>
-              <span>{t('footerDistricts')}</span>
-            </div>
+            <p>{t('footerDistricts')}</p>
           </div>
         </div>
       </footer>
-
-      {/* Mobile Bottom Navigation Bar (App-like TWA/PWA navigation) */}
-      <nav
-        aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 lg:hidden print:hidden"
-      >
-        <div className="grid grid-cols-5">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
-                isActive
-                  ? 'font-semibold text-teal-700 dark:text-teal-400'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-              }`
-            }
-          >
-            <Home className="h-5 w-5" />
-            <span>{lang === 'bn' ? 'হোম' : 'Home'}</span>
-          </NavLink>
-          <NavLink
-            to="/triage"
-            className={({ isActive }) =>
-              `flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
-                isActive
-                  ? 'font-semibold text-teal-700 dark:text-teal-400'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-              }`
-            }
-          >
-            <Sparkles className="h-5 w-5" />
-            <span>{lang === 'bn' ? 'ট্রায়াজ' : 'Triage'}</span>
-          </NavLink>
-          <NavLink
-            to="/appointments"
-            className={({ isActive }) =>
-              `flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
-                isActive
-                  ? 'font-semibold text-teal-700 dark:text-teal-400'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-              }`
-            }
-          >
-            <Calendar className="h-5 w-5" />
-            <span>{lang === 'bn' ? 'বুকিং' : 'Book'}</span>
-          </NavLink>
-          <NavLink
-            to="/shop"
-            className={({ isActive }) =>
-              `relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
-                isActive
-                  ? 'font-semibold text-teal-700 dark:text-teal-400'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-              }`
-            }
-          >
-            <div className="relative">
-              <ShoppingBag className="h-5 w-5" />
-              {itemCount > 0 && (
-                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 font-mono text-[10px] font-bold text-white dark:bg-teal-500">
-                  {itemCount}
-                </span>
-              )}
-            </div>
-            <span>{t('navShop')}</span>
-          </NavLink>
-          <NavLink
-            to={user ? dashboardPath : '/auth'}
-            className={({ isActive }) =>
-              `flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
-                isActive
-                  ? 'font-semibold text-teal-700 dark:text-teal-400'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-              }`
-            }
-          >
-            <User className="h-5 w-5" />
-            <span>{user ? (lang === 'bn' ? 'পোর্টাল' : 'Portal') : t('signIn')}</span>
-          </NavLink>
-        </div>
-      </nav>
 
       <OfflineIndicator />
     </div>

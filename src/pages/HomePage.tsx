@@ -58,7 +58,7 @@ export function HomePage() {
                 <Sparkles className="h-4 w-4 text-teal-300" />
                 <span>{t('heroCtaTriage')}</span>
               </Link>
-              <PWAInstallButton />
+              <PWAInstallButton variant="hero" />
             </div>
 
             <div className="mt-10 grid grid-cols-3 gap-3 border-t border-white/15 pt-6 sm:gap-6">
