@@ -3,9 +3,10 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.petscare.hospital.twa",
+      "package_name": "com.tofayel.petcare",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_PLAY_CONSOLE_APP_SIGNING_SHA256_FINGERPRINT"
+        "45:BE:E2:6F:EF:F4:74:3F:8B:06:9B:4C:D5:EE:CA:7C:02:34:A0:BF:86:A7:DC:8B:B5:D8:72:87:65:11:AE:B0",
+        "69:B7:18:0B:89:B9:39:EF:30:30:2B:4E:F9:BE:6B:E8:96:C1:55:98:3C:82:0E:10:40:17:A8:47:37:F6:2E:B4"
       ]
     }
   }
